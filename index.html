@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kickboxing · Graduação, golpes e regras</title>
+<style>
+:root{--bg:#0f1013;--card:#191b20;--line:#2c2f36;--tx:#eceef2;--mut:#9aa0ab;--red:#e5383b;--ok:#3fbf6f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:28px 16px 12px;text-align:center}
+h1{margin:0;font-size:2rem;letter-spacing:.06em;text-transform:uppercase}
+h1 span{color:var(--red)}
+header p{margin:4px 0 0;color:var(--mut)}
+nav{position:sticky;top:0;z-index:2;background:#0f1013f2;border-bottom:1px solid var(--line);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px}
+button{font:inherit;cursor:pointer;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 15px}
+button:focus-visible{outline:2px solid #fff}
+button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+main{max-width:980px;margin:0 auto;padding:20px 16px 50px}
+section{display:none}section.on{display:block}
+h2{font-size:1.35rem;margin:6px 0 12px}h3{margin:0 0 8px;font-size:1.02rem;color:var(--red);text-transform:uppercase;letter-spacing:.04em}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bar button.belt{border-left:10px solid var(--c)}
+.bar button.belt.on{background:var(--c);border-color:var(--c);color:var(--ct)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+.note{color:var(--mut);font-size:.9rem}
+.warn{border-left:4px solid #e8b33a;background:#241f12;padding:10px 14px;border-radius:8px;margin:12px 0}
+.tag{display:inline-block;font-size:.72rem;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:2px 3px 0 0;color:var(--mut)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:720px;background:var(--card)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.85rem}
+.y{color:var(--ok);font-weight:700}.n{color:#6b707a}.s{color:#e8b33a;font-size:.8rem}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:.85rem;text-align:center;padding:18px}
+a{color:#ff7a7c}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kick<span>boxing</span></h1>
+  <p>Exame de graduação, golpes, modalidades e regras</p>
+</header>
+<nav id="nav">
+  <button data-s="faixas">Exame de faixa</button>
+  <button data-s="golpes">Golpes</button>
+  <button data-s="modalidades">Modalidades</button>
+  <button data-s="regras">Regras</button>
+</nav>
+<main>
+  <section id="faixas">
+    <h2>O que é cobrado em cada faixa</h2>
+    <div class="bar" id="beltBar"></div>
+    <div id="belt"></div>
+  </section>
+  <section id="golpes">
+    <h2>Todos os golpes</h2>
+    <div class="bar" id="golpeBar"></div>
+    <p class="note">As etiquetas mostram em quais modalidades o golpe vale.</p>
+    <div class="grid" id="golpeList"></div>
+  </section>
+  <section id="modalidades">
+    <h2>O que pode em cada modalidade</h2>
+    <div class="bar" id="modBar"></div>
+    <div id="mod"></div>
+    <h2 style="margin-top:28px">Comparação</h2>
+    <div class="scroll"><table id="tabela"></table></div>
+  </section>
+  <section id="regras">
+    <h2>Regras gerais (WAKO)</h2>
+    <div class="grid" id="regrasGrid"></div>
+  </section>
+</main>
+<footer>
+  Faixas: folhas “Exame de Graduação” da academia. Regras: WAKO, revisão de 25/10/2022 e mudanças de 2026
+  (<a href="https://www.wako.sport/rules-overview" target="_blank" rel="noopener">wako.sport</a>) e apostila arbitral da
+  <a href="https://www.cbkb.com.br/downloads?IdImpressoCategoria=1007" target="_blank" rel="noopener">CBKB</a>.
+  Resumo para estudo: na dúvida, vale o regulamento oficial e o seu professor.
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const card=(t,h)=>'<div class="card"><h3>'+t+'</h3>'+h+'</div>';
+
+/* ---------- Giratórios ---------- */
+const GIRATORIOS=['Chute lateral giratório (coice, spinning back kick)','Gancho giratório, com o calcanhar ou a sola (spinning hook kick)','Meia-lua giratória (spinning crescent kick)','Circular giratório (360°)','Giratórios saltados (os mesmos acima, no ar)'];
+
+/* ---------- Faixas ---------- */
+const UNIFORME='Uniforme completo e limpo (camiseta, calça ou calção)';
+const DEVERES=[UNIFORME+' e faixa de graduação','Corda de treino','Bandagem para as mãos','Luva de treino (bate-saco)','Protetores: boca, pés, caneleiras e coquilha'];
+const FAIXAS=[
+ {n:'Amarela',c:'#f2cc0c',ct:'#111',corrida:10,corda:1,flex:30,abd:100,
+  tec:['Circular','Frontal','Lateral','Joelhada','Frontal perna da frente + jab e direto','Frontal perna da frente + jab, direto e cruzado','Frontal perna da frente + jab, direto, cruzado e joelho da perna de trás'],
+  somb:['1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
+  saco:['1 round de Boxe','1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
+  luta:['1 round de Semi Contact'],
+  dev:[UNIFORME,'Luva de treino','Bandagem para as mãos','Protetores: boca, pés, canela e coquilha']},
+ {n:'Laranja',c:'#f07f13',ct:'#111',corrida:15,corda:2,flex:35,abd:125,gira:true,
+  tec:['Cobertura','Cobertura por fora','Giratória'],
+  somb:['1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
+  saco:['1 round de Boxe','1 round de Full Contact','1 round de Low Kicks','1 round de Thai Kickboxing'],
+  luta:['1 round de Boxe','1 round de Full Contact','1 round de Low Kicks','1 round de Thai Kickboxing'],dev:DEVERES},
+ {n:'Verde',c:'#1f9d55',ct:'#fff',corrida:20,corda:3,flex:40,abd:150,gira:true,
+  tec:['Giratória saltada','Circular saltado','Frontal saltado','Joelhada saltada'],
+  somb:['1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
+  saco:['1 round de Boxe','2 rounds de Full Contact','1 round de Low Kicks','1 round de K1'],
+  luta:['1 round de Semi Contact','1 round de Full Contact','1 round de Low Kicks','1 round de K1'],dev:DEVERES},
+ {n:'Azul',c:'#1d63d8',ct:'#fff',corrida:20,corda:3,flex:45,abd:175,gira:true,combo:true,
+  tec:['Circular com giratória','Frontal com giratória','Lateral com giratória','Low kick com joelhada'],
+  somb:['1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
+  saco:['1 round de Boxe','1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
+  luta:['1 round de Semi Contact','1 round de Light Contact','1 round de Full Contact','2 rounds de Low Kicks','1 round de K1'],dev:DEVERES}
+];
+function showBelt(i){
+  const f=FAIXAS[i];
+  [...$('beltBar').children].forEach((b,j)=>b.classList.toggle('on',i===j));
+  let h='<div class="grid">';
+  h+=card('Aptidão física',li([f.corrida+' minutos de corrida',f.corda+(f.corda>1?' rounds':' round')+' de corda <span class="note">(na maioria das vezes é trocada por corrida)</span>',f.flex+' flexões de braço',f.abd+' abdominais',f.abd+' abdominais alternadas']));
+  h+=card('Qualidade técnica',(f.combo?'<p class="note">Combinações, 10 por perna</p>':'<p class="note">Chutes, 10 por perna</p>')+li(f.tec));
+  if(f.gira) h+=card('Giratórios: treine todos','<p class="note">O avaliador pode escolher qual giratório na hora.</p>'+li(GIRATORIOS));
+  h+=card('Sombra no espelho · '+f.somb.length+' rounds',li(f.somb));
+  h+=card('Saco de pancada · '+(f.n==='Verde'?5:4)+' rounds',li(f.saco));
+  h+=card('Tática-técnica (luta)',li(f.luta));
+  h+=card('Levar no dia',li(f.dev));
+  $('belt').innerHTML=h+'</div>';
+}
+FAIXAS.forEach((f,i)=>{const b=document.createElement('button');b.className='belt';b.textContent=f.n;b.style.setProperty('--c',f.c);b.style.setProperty('--ct',f.ct);b.onclick=()=>showBelt(i);$('beltBar').appendChild(b)});
+
+/* ---------- Golpes (fonte única: alimenta etiquetas e tabela) ---------- */
+const M=['PF','LC','KL','FC','LK','K1'];
+const TODAS=M;
+const SOCOS=['BX',...M];
+const G=[
+ ['Socos','Jab','Direto com a mão da frente. Rápido, mede a distância.',SOCOS],
+ ['Socos','Direto','Soco reto com a mão de trás, girando o quadril.',SOCOS],
+ ['Socos','Cruzado / gancho (hook)','Soco curvo, braço dobrado, entra pela lateral.',SOCOS],
+ ['Socos','Uppercut','Soco de baixo para cima, no queixo ou no corpo.',SOCOS],
+ ['Socos','Mão em crista (ridge hand)','Golpe com a lateral da luva, lado do polegar.',['PF']],
+ ['Socos','Backfist','Golpe com as costas da mão, sem girar o corpo.',['PF']],
+ ['Socos','Soco giratório (spinning backfist)','Giro completo acertando com as costas da mão.',['K1']],
+ ['Chutes','Frontal','Perna reta à frente, com a bola ou sola do pé.',TODAS],
+ ['Chutes','Lateral','Corpo de lado, empurrando com a borda do pé ou calcanhar.',TODAS],
+ ['Chutes','Circular (roundhouse)','Perna em arco, com o peito do pé ou a canela.',TODAS],
+ ['Chutes','Gancho (hook kick)','A perna passa e volta acertando de lado. No tatame, só com a sola.',TODAS],
+ ['Chutes','Meia-lua (crescent)','Perna estendida em arco, de dentro para fora ou de fora para dentro. Costuma ser a “cobertura”; confirme com o professor.',TODAS],
+ ['Chutes','Machado (axe kick)','Perna sobe estendida e desce sobre o alvo. No tatame, só com a sola.',TODAS],
+ ['Chutes','Calcanhar (heel kick)','Chute acertando com o calcanhar.',['FC','LK','K1']],
+ ['Chutes','Low kick','Circular baixo na coxa, geralmente com a canela.',['KL','LK','K1']],
+ ['Chutes giratórios','Lateral giratório (coice)','Gira de costas e estende a perna em linha reta.',TODAS],
+ ['Chutes giratórios','Gancho giratório','Gira e passa a perna em gancho na altura da cabeça.',TODAS],
+ ['Chutes giratórios','Meia-lua giratória','Giro seguido de chute em arco.',TODAS],
+ ['Chutes giratórios','Circular giratório (360°)','Giro completo terminando em circular.',TODAS],
+ ['Saltados','Frontal saltado','Frontal executado no ar.',TODAS],
+ ['Saltados','Circular saltado','Circular executado no ar.',TODAS],
+ ['Saltados','Giratória saltada','Chute giratório executado no ar.',TODAS],
+ ['Joelhos','Joelhada','Joelho subindo reto ou em arco, na perna, corpo ou cabeça.',['K1']],
+ ['Joelhos','Joelhada saltada','Joelhada com salto.',['K1']],
+ ['Outros','Rasteira (foot sweep)','Varre o pé na altura do tornozelo para desequilibrar.',TODAS]
+];
+const COLS=['BX',...M];
+const NOME={BX:'Boxe',TH:'Thai Kickboxing',PF:'Semi / Point Fighting',LC:'Light Contact',KL:'Kick Light',FC:'Full Contact',LK:'Low Kick',K1:'K1'};
+function showGolpes(cat){
+  [...$('golpeBar').children].forEach(b=>b.classList.toggle('on',b.textContent===cat));
+  $('golpeList').innerHTML=G.filter(g=>cat==='Todos'||g[0]===cat).map(g=>card(g[1],'<p>'+g[2]+'</p>'+g[3].map(m=>'<span class="tag">'+NOME[m]+'</span>').join(''))).join('');
+}
+['Todos',...new Set(G.map(g=>g[0]))].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>showGolpes(c);$('golpeBar').appendChild(b)});
+
+/* ---------- Modalidades ---------- */
+const MOD={
+ BX:{tipo:'Ringue · só socos',expl:'É a base das mãos no kickboxing: luta apenas com socos, trabalhando guarda, esquiva e movimentação. No exame aparece como round no saco e na luta.',alvo:['Cabeça: frente e laterais','Tronco: frente e laterais, acima da cintura'],nao:['Qualquer chute, joelhada ou cotovelada','Golpe abaixo da cintura','Golpe nas costas ou na nuca','Soco giratório, cabeçada, agarrar ou arremessar'],roupa:'Calção e camiseta',eq:['Luvas de boxe','Bandagem','Protetor bucal','Coquilha','Capacete (amador e treino)']},
+ TH:{tipo:'Ringue · mais próximo do Muay Thai',expl:'Não é uma modalidade da WAKO, e as regras mudam conforme a federação ou a academia. Em geral segue o estilo do Muay Thai: socos, chutes (inclusive nas pernas), joelhadas e clinch. Cotovelada só em alguns regulamentos. Confirme com o professor o que vale no exame.',alvo:['Cabeça, tronco e pernas (confirme com o professor)'],nao:['Virilha, nuca e costas','Atacar o adversário caído','Cotovelada: confirme antes'],golpes:['Socos','Chutes, incluindo low kick','Joelhadas','Clinch','Cotoveladas (depende do regulamento)'],roupa:'Calção',eq:['Luvas','Bandagem','Protetor bucal','Coquilha','Caneleiras']},
+ PF:{expl:'Também chamada de Semi Contact. Vence quem marca mais pontos com técnica rápida e controlada: o árbitro para a luta a cada ponto.',tipo:'Tatame · toque controlado, a luta para a cada ponto',alvo:['Cabeça: frente, testa, laterais e nuca/parte de trás','Tronco: frente e laterais','Pés: só para rasteira'],nao:['Abaixo da faixa (exceto rasteira)','Costas, pescoço, topo da cabeça, virilha','Joelho, cotovelo, cabeçada, soco giratório','Agarrar ou arremessar, contato excessivo'],roupa:'Blusa gola V e calça longa',eq:['Capacete (máscara para crianças)','Protetor bucal','Luvas de point','Cotoveleiras','Coquilha','Caneleiras e proteção de pés','Protetor de seios (feminino)']},
+ LC:{expl:'Luta contínua no tatame, sem parar a cada ponto, com golpes controlados acima da cintura. É o passo entre o semi e o full contact.',tipo:'Tatame · contato leve, luta contínua',alvo:['Cabeça: frente, testa e laterais','Tronco: frente e laterais','Pés: só para rasteira'],nao:['Abaixo da faixa (exceto rasteira)','Costas, pescoço, topo da cabeça, virilha','Joelho, cotovelo, cabeçada','Agarrar ou arremessar, contato excessivo'],roupa:'Camiseta gola redonda e calça longa (sem faixa)',eq:['Capacete','Protetor bucal','Luvas de kickboxing','Bandagem (obrigatória)','Coquilha','Caneleiras e proteção de pés','Protetor de seios (feminino)']},
+ KL:{expl:'Parecido com o light contact, com a diferença de que também vale chute na coxa, sempre com contato controlado.',tipo:'Tatame · contato leve com chute na coxa',alvo:['Cabeça: frente, testa e laterais','Tronco: frente e laterais','Coxa: por fora, por dentro e atrás (chute bloqueado não pontua)','Rasteira: “bota com bota”, do tornozelo até meia canela'],nao:['Chutar o joelho ou abaixo dele (exceto rasteira)','Frontal ou lateral na coxa','Socos nas pernas','Backfist e soco giratório','Joelho, cotovelo, agarrar, arremessar'],roupa:'Camiseta sem manga e calção',eq:['Capacete','Protetor bucal','Luvas de kickboxing','Bandagem (obrigatória)','Coquilha','Caneleiras e proteção de pés','Protetor de seios (feminino)']},
+ FC:{expl:'Contato total no ringue, podendo terminar em nocaute. Boxe e chutes, tudo acima da cintura.',tipo:'Ringue · contato total, só da cintura para cima',alvo:['Cabeça: frente, testa e laterais','Tronco: frente e laterais, acima da cintura','Tornozelo: só para rasteira'],nao:['Qualquer golpe abaixo da cintura','Joelho, cotovelo, cabeçada','Backfist e soco giratório','Agarrar, arremessar, chute mortal'],regra:'Mínimo de 6 chutes por round.',roupa:'Calça longa; homens sem camisa, mulheres de top',eq:['Capacete cobrindo o topo','Protetor bucal','Luvas 10 oz','Bandagem','Coquilha','Caneleiras e botas (proteção de pés)','Protetor de seios (feminino)']},
+ LK:{expl:'Igual ao full contact, mas liberando o chute circular baixo na coxa (o low kick).',tipo:'Ringue · full contact com chutes na coxa',alvo:['Cabeça: frente, testa e laterais','Tronco: frente e laterais','Coxa: por fora, por dentro e atrás, acima do joelho','Tornozelo: só para rasteira'],nao:['Joelho e abaixo dele, articulações, virilha','Frontal e lateral na frente do quadril','Socos nas pernas','Joelhada, cotovelada, backfist e soco giratório'],roupa:'Calção; homens sem camisa, mulheres de top',eq:['Capacete cobrindo o topo','Protetor bucal','Luvas 10 oz','Bandagem','Coquilha','Caneleiras','Protetor de seios (feminino)']},
+ K1:{expl:'A mais completa do kickboxing: socos, chutes em qualquer parte da perna, joelhadas e soco giratório.',tipo:'Ringue · contato total com joelhadas',alvo:['Cabeça: frente, testa e laterais','Tronco: frente e laterais','Pernas inteiras, incluindo articulações'],nao:['Frontal e lateral na frente da coxa, joelho ou canela (vale para joelhada)','Segurar a perna do adversário','Cotovelo, cabeçada, socos nas pernas','Garganta, rins, costas, virilha, nuca'],regra:'<b>Clinch:</b> até 31/12/2026 pode segurar o pescoço por até 5 segundos e dar uma joelhada. <b>A partir de 01/01/2027</b> clinch e agarre são proibidos, e as joelhadas passam a ser sem limite.',roupa:'Calção; homens sem camisa, mulheres de top',eq:['Capacete cobrindo o topo','Protetor bucal','Luvas 10 oz','Bandagem','Coquilha','Caneleiras','Protetor de seios (feminino)']}
+};
+function showMod(k){
+  const m=MOD[k];
+  [...$('modBar').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('mod').innerHTML='<div class="card" style="margin-bottom:12px"><h3>'+NOME[k]+'</h3><p>'+m.expl+'</p><p class="note">'+m.tipo+'</p></div>'+(m.regra?'<div class="warn">'+m.regra+'</div>':'')+'<div class="grid">'+
+   card('Golpes que valem',li(m.golpes||G.filter(g=>g[3].includes(k)).map(g=>g[1])))+card('Onde pode acertar',li(m.alvo))+card('Proibido',li(m.nao))+card('Equipamento',li(m.eq)+'<p class="note">Roupa: '+m.roupa+'</p>')+'</div>';
+}
+['BX','PF','LC','KL','FC','LK','K1','TH'].forEach(k=>{const b=document.createElement('button');b.textContent=NOME[k];b.dataset.k=k;b.onclick=()=>showMod(k);$('modBar').appendChild(b)});
+const sim='<span class="y">✔</span>',nao='<span class="n">✘</span>';
+const g=n=>G.find(x=>x[1]===n)[3];
+const linha=(t,arr)=>'<tr><td>'+t+'</td>'+COLS.map(m=>'<td>'+(arr.includes(m)?sim:nao)+'</td>').join('')+'</tr>';
+$('tabela').innerHTML='<tr><th>Técnica</th>'+COLS.map(m=>'<th>'+NOME[m]+'</th>').join('')+'</tr>'+
+ linha('Socos básicos',g('Jab'))+linha('Backfist',g('Backfist'))+linha('Soco giratório',g('Soco giratório (spinning backfist)'))+
+ linha('Chutes no tronco e cabeça',g('Circular (roundhouse)'))+linha('Chutes giratórios',g('Gancho giratório'))+linha('Chute na coxa (low kick)',g('Low kick'))+
+ linha('Chute abaixo do joelho',['K1'])+linha('Joelhada',g('Joelhada'))+linha('Rasteira',g('Rasteira (foot sweep)'))+linha('Cotovelada',[]);
+
+/* ---------- Regras ---------- */
+$('regrasGrid').innerHTML=[
+ card('Duração (adulto)',li(['Ringue (Full Contact, Low Kick, K1): 3 rounds de 2 minutos','Tatame (Point, Light, Kick Light): 2 rounds de 2 minutos é o recomendado em copas'])),
+ card('Categorias de idade',li(['Crianças: 7 a 9','Cadetes jovens: 10 a 12','Cadetes mais velhos: 13 a 15','Juniores: 16 a 18','Sênior: 19 a 40','Master (veteranos): 41 a 55'])),
+ card('Proibido em todas',li(['Cotovelada e cabeçada','Golpe na virilha, nas costas, nos rins ou na nuca/pescoço (a parte de trás da cabeça só vale no Point Fighting)','Atacar quem está caindo ou no chão','Continuar depois do “stop” ou do fim do round','Dar as costas, fugir ou cair de propósito','Cuspir o protetor bucal','Atitude antidesportiva'])),
+ card('Punições',li(['Advertência','Perda de ponto','Desclassificação, conforme a gravidade'])),
+ card('Pontuação',li(['O golpe precisa ser permitido e acertar uma área permitida','Tem que haver contato limpo: raspar, encostar ou empurrar não conta','Golpe bloqueado ou desviado não pontua','Mãos e pés devem ser usados de forma equilibrada'])),
+ card('Boxe e Thai Kickboxing','<p>Aparecem nas folhas do exame, mas não são modalidades da WAKO. O resumo delas na aba Modalidades é geral: confirme com o professor.</p>')
+].join('');
+
+/* ---------- Navegação ---------- */
+function go(s){
+  if(!$(s))s='faixas';
+  document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===s));
+  [...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+}
+[...$('nav').children].forEach(b=>b.onclick=()=>{location.hash=b.dataset.s});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+showBelt(0);showGolpes('Todos');showMod('FC');go(location.hash.slice(1));
+</script>
+</body>
+</html>
