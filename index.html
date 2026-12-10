@@ -152,6 +152,7 @@ const botoes=l=>'<div class="exb">'+(l||[]).filter(x=>VIDEOS[x[1]]).map(x=>'<but
 document.addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;const box=b.parentNode,old=box.nextElementSibling,id=b.dataset.ex;
  const aberto=old&&old.dataset&&old.dataset.id===id;if(old&&old.tagName==='IFRAME')old.remove();box.querySelectorAll('.ex').forEach(x=>x.classList.remove('on'));if(aberto)return;
  const f=document.createElement('iframe');f.className='vid short';f.dataset.id=id;f.title=b.textContent;f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id;f.allow='autoplay; encrypted-media; fullscreen';f.allowFullscreen=true;box.after(f);b.classList.add('on')});
+const ABD=card('Exemplos de abdominais','<p class="note">A folha pede “abdominais” e “abdominais alternadas”. Os tipos abaixo são exemplos; confirme com o Serginho quais valem.</p><p><b>Abdominais</b></p>'+li(['<b>Supra (curta):</b> deitado, joelhos dobrados, sobe só os ombros do chão','<b>Completa:</b> sobe o tronco inteiro até os joelhos','<b>Infra:</b> deitado, eleva as pernas e desce sem encostar no chão','<b>Remador:</b> sobe o tronco e encolhe as pernas ao mesmo tempo','<b>Canivete:</b> braços e pernas esticados se encontram no alto'])+'<p><b>Alternadas</b></p>'+li(['<b>Cotovelo no joelho oposto:</b> sobe girando o tronco, um lado de cada vez','<b>Bicicleta:</b> pedala no ar, levando o cotovelo ao joelho contrário','<b>Mão no pé oposto:</b> perna esticada sobe e a mão contrária toca o pé','<b>Toque no calcanhar:</b> deitado, inclina para um lado e para o outro']));
 function showBelt(i){
   const f=FAIXAS[i];
   [...$('beltBar').children].forEach((b,j)=>b.classList.toggle('on',i===j));
@@ -160,7 +161,7 @@ function showBelt(i){
     return;
   }
   let h='<div class="grid">';
-  h+=card('Aptidão física',li([f.corrida+' minutos de corrida <b>ou</b> '+f.corda+(f.corda>1?' rounds':' round')+' de corda <span class="note">(um ou outro, nunca os dois; na maioria das vezes é corrida)</span>',f.flex+' flexões de braço',f.abd+' abdominais',f.abd+' abdominais alternadas']));
+  h+=card('Aptidão física',li([f.corrida+' minutos de corrida <b>ou</b> '+f.corda+(f.corda>1?' rounds':' round')+' de corda <span class="note">(um ou outro, nunca os dois; na maioria das vezes é corrida)</span>',f.flex+' flexões de braço',f.abd+' abdominais',f.abd+' abdominais alternadas']))+ABD;
   h+=card('Qualidade técnica',(f.combo?'<p class="note">Combinações, 10 por perna</p>':'<p class="note">Chutes, 10 por perna</p>')+li(f.tec.map(t=>t+botoes(EX[t]))));
   if(f.gira) h+=card('Giratórios: treine todos','<p class="note">O avaliador pode escolher qual giratório na hora.</p>'+li(GIRATORIOS.map((t,k)=>t+botoes(GIRV[k]))));
   h+=card('Sombra no espelho · '+f.somb.length+' rounds',li(f.somb));
