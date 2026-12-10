@@ -71,6 +71,7 @@ a{color:#ff7a7c}
   <section id="golpes">
     <h2>Golpes e defesas</h2>
     <div class="bar" id="golpeBar"></div>
+    <div class="warn"><b>Guarda:</b> o jab e o direto dependem da perna que está à frente. Destro costuma lutar com a <b>esquerda</b> à frente (jab de esquerda, direto de direita). Canhoto, com a <b>direita</b> à frente (jab de direita, direto de esquerda). Nos vídeos, repare qual perna está na frente.</div>
     <p class="note">As etiquetas mostram em quais modalidades vale. As animações 3D e alguns vídeos são de artes marciais em geral: a postura do kickboxing é a que o professor ensina.</p>
     <div class="grid" id="golpeList"></div>
   </section>
@@ -162,8 +163,8 @@ const M=['PF','LC','KL','FC','LK','K1'];
 const TODAS=M;
 const SOCOS=['BX',...M];
 const G=[
- ['Socos','Jab','Direto com a mão da frente. Rápido, mede a distância.',SOCOS],
- ['Socos','Direto','Soco reto com a mão de trás, girando o quadril.',SOCOS],
+ ['Socos','Jab','Soco reto com a mão da frente, a mesma do lado da perna que está à frente. Rápido, mede a distância. <b>Perna direita à frente: o jab é de direita.</b> Perna esquerda à frente: o jab é de esquerda.',SOCOS],
+ ['Socos','Direto','Soco reto com a mão de trás, girando o quadril. <b>Perna direita à frente: o direto é de esquerda.</b> Perna esquerda à frente: o direto é de direita.',SOCOS],
  ['Socos','Cruzado (hook)','Soco curvo, braço dobrado, entra pela lateral.',SOCOS],
  ['Socos','Gancho (uppercut)','O gancho: soco de baixo para cima, no queixo ou no corpo.',SOCOS],
  ['Socos','Mão em crista (ridge hand)','Golpe com a lateral da luva, lado do polegar.',['PF']],
