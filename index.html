@@ -160,7 +160,7 @@ const G=[
  ['Outros','Rasteira (foot sweep)','Varre o pé na altura do tornozelo para desequilibrar.',TODAS]
 ];
 const COLS=['BX',...M];
-const NOME={BX:'Boxe',TH:'Thai Kickboxing',PF:'Semi / Point Fighting',LC:'Light Contact',KL:'Kick Light',FC:'Full Contact',LK:'Low Kick',K1:'K1'};
+const NOME={MF:'Musical Forms',BX:'Boxe',TH:'Thai Kickboxing',PF:'Semi / Point Fighting',LC:'Light Contact',KL:'Kick Light',FC:'Full Contact',LK:'Low Kick',K1:'K1'};
 function showGolpes(cat){
   [...$('golpeBar').children].forEach(b=>b.classList.toggle('on',b.textContent===cat));
   $('golpeList').innerHTML=G.filter(g=>cat==='Todos'||g[0]===cat).map(g=>card(g[1],'<p>'+g[2]+'</p>'+g[3].map(m=>'<span class="tag">'+NOME[m]+'</span>').join(''))).join('');
@@ -169,6 +169,12 @@ function showGolpes(cat){
 
 /* ---------- Modalidades ---------- */
 const MOD={
+ MF:{tipo:'Tatame · apresentação com música, sem adversário',expl:'Musical Forms é uma luta imaginária contra um ou mais adversários, coreografada com música e usando técnicas de artes marciais. Quem apresenta recebe notas dos juízes (de 7,0 a 10,0). Pode ser individual ou em equipe de 2 a 3, com mãos livres ou com armas.',
+  titulos:['O que apresentar','O que os juízes avaliam','Proibido / perde ponto','Uniforme e regras'],
+  golpes:['Bases, socos, chutes e defesas do estilo original','Chutes saltados e giratórios','Acrobacias e manobras (tricks)','Armas: sem lâmina afiada e sem armas macias'],
+  alvo:['Técnica básica (bases, socos, chutes, defesas)','Equilíbrio, força e foco','Grau de dificuldade','Domínio da arma, nas formas com arma'],
+  nao:['Passos de dança','Fantasia, maquiagem teatral ou venda nos olhos','Efeitos especiais (fumaça, laser, fogo)','Joias e piercings (menos 0,3)','Derrubar a arma (menos 1,0)','Pisar fora do tatame de 10 x 10 m (menos 0,5)'],
+  eq:['Uniforme de kickboxing ou kimono tradicional, limpo','Faixa de arte marcial','Camiseta não é permitida','Tempo: de 1 a 3 minutos, com a apresentação inicial']},
  BX:{tipo:'Ringue · só socos',golpes:['Jab','Direto','Cruzado / gancho (hook)','Uppercut','Pêndulo (esquiva pendular): pode e é muito usado, sem abaixar além da cintura do adversário'],expl:'É a base das mãos no kickboxing: luta apenas com socos, trabalhando guarda, esquiva e movimentação. No exame aparece como round no saco e na luta.',alvo:['Cabeça: frente e laterais','Tronco: frente e laterais, acima da cintura'],nao:['Qualquer chute, joelhada ou cotovelada','Golpe abaixo da cintura','Golpe nas costas ou na nuca','Soco giratório, cabeçada, agarrar ou arremessar'],roupa:'Calção e camiseta',eq:['Luvas de boxe','Bandagem','Protetor bucal','Coquilha','Capacete (amador e treino)']},
  TH:{tipo:'Ringue · mais próximo do Muay Thai',expl:'Não é uma modalidade da WAKO, e as regras mudam conforme a federação ou a academia. Em geral segue o estilo do Muay Thai: socos, chutes (inclusive nas pernas), joelhadas e clinch. Cotovelada só em alguns regulamentos. Confirme com o professor o que vale no exame.',alvo:['Cabeça, tronco e pernas (confirme com o professor)'],nao:['Virilha, nuca e costas','Atacar o adversário caído','Cotovelada: confirme antes'],golpes:['Socos','Chutes, incluindo low kick','Joelhadas','Clinch','Cotoveladas (depende do regulamento)'],roupa:'Calção',eq:['Luvas','Bandagem','Protetor bucal','Coquilha','Caneleiras']},
  PF:{expl:'Também chamada de Semi Contact. Vence quem marca mais pontos com técnica rápida e controlada: o árbitro para a luta a cada ponto.',tipo:'Tatame · toque controlado, a luta para a cada ponto',alvo:['Cabeça: frente, testa, laterais e nuca/parte de trás','Tronco: frente e laterais','Pés: só para rasteira'],nao:['Abaixo da faixa (exceto rasteira)','Costas, pescoço, topo da cabeça, virilha','Joelho, cotovelo, cabeçada, soco giratório','Agarrar ou arremessar, contato excessivo'],roupa:'Blusa gola V e calça longa',eq:['Capacete (máscara para crianças)','Protetor bucal','Luvas de point','Cotoveleiras','Coquilha','Caneleiras e proteção de pés','Protetor de seios (feminino)']},
@@ -180,11 +186,12 @@ const MOD={
 };
 function showMod(k){
   const m=MOD[k];
+  const T=m.titulos||['Golpes que valem','Onde pode acertar','Proibido','Equipamento'];
   [...$('modBar').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   $('mod').innerHTML='<div class="card" style="margin-bottom:12px"><h3>'+NOME[k]+'</h3><p>'+m.expl+'</p><p class="note">'+m.tipo+'</p></div>'+(m.regra?'<div class="warn">'+m.regra+'</div>':'')+'<div class="grid">'+
-   card('Golpes que valem',li(m.golpes||G.filter(g=>g[3].includes(k)).map(g=>g[1])))+card('Onde pode acertar',li(m.alvo))+card('Proibido',li(m.nao))+card('Equipamento',li(m.eq)+'<p class="note">Roupa: '+m.roupa+'</p>')+'</div>';
+   card(T[0],li(m.golpes||G.filter(g=>g[3].includes(k)).map(g=>g[1])))+card(T[1],li(m.alvo))+card(T[2],li(m.nao))+card(T[3],li(m.eq)+(m.roupa?'<p class="note">Roupa: '+m.roupa+'</p>':''))+'</div>';
 }
-['BX','PF','LC','KL','FC','LK','K1','TH'].forEach(k=>{const b=document.createElement('button');b.textContent=NOME[k];b.dataset.k=k;b.onclick=()=>showMod(k);$('modBar').appendChild(b)});
+['^','BX','LC','FC','LK','K1','MF','|','PF','KL','TH'].forEach(k=>{if(k==='|'||k==='^'){const t=document.createElement('span');t.className='note';t.style.cssText='flex-basis:100%';t.textContent=k==='^'?'Principais':'Secundárias';$('modBar').appendChild(t);return}const b=document.createElement('button');b.textContent=NOME[k];b.dataset.k=k;b.onclick=()=>showMod(k);$('modBar').appendChild(b)});
 const sim='<span class="y">✔</span>',nao='<span class="n">✘</span>';
 const g=n=>G.find(x=>x[1]===n)[3];
 const linha=(t,arr)=>'<tr><td>'+t+'</td>'+COLS.map(m=>'<td>'+(arr.includes(m)?sim:nao)+'</td>').join('')+'</tr>';
