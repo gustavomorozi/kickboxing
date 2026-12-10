@@ -34,7 +34,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
 th:first-child,td:first-child{text-align:left}
 th{font-size:.85rem}
 .y{color:var(--ok);font-weight:700}.n{color:#6b707a}.s{color:#e8b33a;font-size:.8rem}
-.vid{display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:8px;overflow:hidden;position:relative;background:#000;margin-top:6px}.vid iframe,iframe.vid{aspect-ratio:1/1}.vid.short,iframe.vid.short{aspect-ratio:9/16;width:100%;max-width:240px;margin:8px auto 0}.d3{margin:0 0 8px;padding:5px 12px;font-size:.9rem}.vid img{width:100%;height:100%;object-fit:cover}.vid span{position:absolute;inset:0;margin:auto;width:56px;height:40px;line-height:40px;background:#e5383bdd;color:#fff;border-radius:10px}
+.vid{display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:8px;overflow:hidden;position:relative;background:#000;margin-top:6px}.vid iframe,iframe.vid{aspect-ratio:1/1}.vid.short,iframe.vid.short{aspect-ratio:9/16;width:100%;max-width:240px;margin:8px auto 0}.exb{margin:2px 0 6px}.ex{padding:3px 10px;margin:2px 4px 2px 0;font-size:.82rem}.d3{margin:0 0 8px;padding:5px 12px;font-size:.9rem}.vid img{width:100%;height:100%;object-fit:cover}.vid span{position:absolute;inset:0;margin:auto;width:56px;height:40px;line-height:40px;background:#e5383bdd;color:#fff;border-radius:10px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:.85rem;text-align:center;padding:18px}
 a{color:#ff7a7c}
 </style>
@@ -66,6 +66,7 @@ a{color:#ff7a7c}
   <section id="faixas">
     <h2>O que é cobrado em cada faixa</h2>
     <div class="bar" id="beltBar"></div>
+    <p class="note">Toque no ▶ ao lado de cada golpe para ver o Short; toque de novo para fechar.</p>
     <div id="belt"></div>
   </section>
   <section id="golpes">
@@ -139,6 +140,18 @@ const FAIXAS=[
   ['Para fazer o exame na CBKB (1º Dan)',['Estar filiado como faixa marrom','Ter histórico das faixas verde e azul na CBKB']]]}
 ];
 const avisos=f=>card('Tempo mínimo para esta faixa','<p>'+f.car+'</p><p class="note">Referência: protocolo da CBKB de 2020, publicado pela <a href="https://kkmultes.com.br/exames-de-faixas-cbkb/" target="_blank" rel="noopener">KK Multes</a>. Confirme com o Serginho.</p>')+card('No dia do exame',li(['Tirar brincos e piercings','Grávida pode fazer o exame, mas precisa <b>avisar antes</b>']));
+/* Shorts de cada item do exame: [rótulo, golpe em VIDEOS] */
+const CIR=['Circular','Circular (roundhouse)'],FRO=['Frontal','Frontal'],LAT=['Lateral','Lateral'],JOE=['Joelhada','Joelhada'],JAB=['Jab','Jab'],DIR=['Direto','Direto'],CRU=['Cruzado','Cruzado (hook)'],MEI=['Meia-lua','Meia-lua (crescent)'],GIR=['Giratório de calcanhar','Giratório de calcanhar (gancho giratório)'],COI=['Coice','Lateral giratório (coice)'];
+const EX={'Circular':[CIR],'Frontal':[FRO],'Lateral':[LAT],'Joelhada':[JOE],
+ 'Frontal perna da frente + jab e direto':[FRO,JAB,DIR],'Frontal perna da frente + jab, direto e cruzado':[FRO,JAB,DIR,CRU],'Frontal perna da frente + jab, direto, cruzado e joelho da perna de trás':[FRO,JAB,DIR,CRU,JOE],
+ 'Cobertura':[MEI],'Cobertura por fora':[MEI],'Giratória':[GIR,COI],
+ 'Giratória saltada':[['Giratória saltada','Giratória saltada']],'Circular saltado':[['Circular saltado','Circular saltado']],'Frontal saltado':[['Frontal saltado','Frontal saltado']],'Joelhada saltada':[['Joelhada saltada','Joelhada saltada']],
+ 'Circular com giratória':[CIR,GIR],'Frontal com giratória':[FRO,GIR],'Lateral com giratória':[LAT,GIR],'Low kick com joelhada':[['Low kick','Low kick'],JOE]};
+const GIRV=[[COI],[GIR],[['Meia-lua giratória','Meia-lua giratória']],[['360°','Circular giratório (360°)']],[['Saltada','Giratória saltada']]];
+const botoes=l=>'<div class="exb">'+(l||[]).filter(x=>VIDEOS[x[1]]).map(x=>'<button class="ex" data-ex="'+VIDEOS[x[1]][0]+'">▶ '+x[0]+'</button>').join('')+'</div>';
+document.addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;const box=b.parentNode,old=box.nextElementSibling,id=b.dataset.ex;
+ const aberto=old&&old.dataset&&old.dataset.id===id;if(old&&old.tagName==='IFRAME')old.remove();box.querySelectorAll('.ex').forEach(x=>x.classList.remove('on'));if(aberto)return;
+ const f=document.createElement('iframe');f.className='vid short';f.dataset.id=id;f.title=b.textContent;f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id;f.allow='autoplay; encrypted-media; fullscreen';f.allowFullscreen=true;box.after(f);b.classList.add('on')});
 function showBelt(i){
   const f=FAIXAS[i];
   [...$('beltBar').children].forEach((b,j)=>b.classList.toggle('on',i===j));
@@ -148,8 +161,8 @@ function showBelt(i){
   }
   let h='<div class="grid">';
   h+=card('Aptidão física',li([f.corrida+' minutos de corrida <b>ou</b> '+f.corda+(f.corda>1?' rounds':' round')+' de corda <span class="note">(um ou outro, nunca os dois; na maioria das vezes é corrida)</span>',f.flex+' flexões de braço',f.abd+' abdominais',f.abd+' abdominais alternadas']));
-  h+=card('Qualidade técnica',(f.combo?'<p class="note">Combinações, 10 por perna</p>':'<p class="note">Chutes, 10 por perna</p>')+li(f.tec));
-  if(f.gira) h+=card('Giratórios: treine todos','<p class="note">O avaliador pode escolher qual giratório na hora.</p>'+li(GIRATORIOS));
+  h+=card('Qualidade técnica',(f.combo?'<p class="note">Combinações, 10 por perna</p>':'<p class="note">Chutes, 10 por perna</p>')+li(f.tec.map(t=>t+botoes(EX[t]))));
+  if(f.gira) h+=card('Giratórios: treine todos','<p class="note">O avaliador pode escolher qual giratório na hora.</p>'+li(GIRATORIOS.map((t,k)=>t+botoes(GIRV[k]))));
   h+=card('Sombra no espelho · '+f.somb.length+' rounds',li(f.somb));
   h+=card('Saco de pancada · '+(f.n==='Verde'?5:4)+' rounds',li(f.saco));
   h+=card('Tática-técnica (luta)',li(f.luta));
