@@ -42,7 +42,7 @@ a{color:#ff7a7c}
 <body>
 <header>
   <h1>Kick<span>boxing</span></h1>
-  <p>Exame de graduação, golpes, modalidades e regras</p>
+  <p><b>Serginho Team</b> · Exame de graduação, golpes, modalidades e regras</p>
 </header>
 <nav id="nav">
   <button data-s="faixas">Exame de faixa</button>
@@ -89,7 +89,7 @@ const card=(t,h)=>'<div class="card"><h3>'+t+'</h3>'+h+'</div>';
 const GIRATORIOS=['Chute lateral giratório (coice, spinning back kick)','Giratório de calcanhar (gancho giratório), spinning hook kick','Meia-lua giratória (spinning crescent kick)','Circular giratório (360°)','Giratórios saltados (os mesmos acima, no ar)'];
 
 /* ---------- Faixas ---------- */
-const UNIFORME='Uniforme completo e limpo (camiseta, calça ou calção)';
+const UNIFORME='Uniforme completo e limpo: camiseta da Serginho Team, com calça ou calção';
 const DEVERES=[UNIFORME+' e faixa de graduação','Bandagem para as mãos','Luva de treino (bate-saco)','Protetores: boca, pés, caneleiras e coquilha'];
 const FAIXAS=[
  {n:'Amarela',c:'#f2cc0c',ct:'#111',corrida:10,corda:1,flex:30,abd:100,
@@ -118,7 +118,7 @@ function showBelt(i){
   const f=FAIXAS[i];
   [...$('beltBar').children].forEach((b,j)=>b.classList.toggle('on',i===j));
   let h='<div class="grid">';
-  h+=card('Aptidão física',li([f.corrida+' minutos de corrida',f.corda+(f.corda>1?' rounds':' round')+' de corda <span class="note">(na maioria das vezes é trocada por corrida)</span>',f.flex+' flexões de braço',f.abd+' abdominais',f.abd+' abdominais alternadas']));
+  h+=card('Aptidão física',li([f.corrida+' minutos de corrida <b>ou</b> '+f.corda+(f.corda>1?' rounds':' round')+' de corda <span class="note">(um ou outro, nunca os dois; na maioria das vezes é corrida)</span>',f.flex+' flexões de braço',f.abd+' abdominais',f.abd+' abdominais alternadas']));
   h+=card('Qualidade técnica',(f.combo?'<p class="note">Combinações, 10 por perna</p>':'<p class="note">Chutes, 10 por perna</p>')+li(f.tec));
   if(f.gira) h+=card('Giratórios: treine todos','<p class="note">O avaliador pode escolher qual giratório na hora.</p>'+li(GIRATORIOS));
   h+=card('Sombra no espelho · '+f.somb.length+' rounds',li(f.somb));
