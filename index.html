@@ -112,11 +112,26 @@ const FAIXAS=[
   tec:['Circular com giratória','Frontal com giratória','Lateral com giratória','Low kick com joelhada'],
   somb:['1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
   saco:['1 round de Boxe','1 round de Full Contact','1 round de Low Kicks','1 round de K1'],
-  luta:['1 round de Semi Contact','1 round de Light Contact','1 round de Full Contact','2 rounds de Low Kicks','1 round de K1'],dev:DEVERES}
+  luta:['1 round de Semi Contact','1 round de Light Contact','1 round de Full Contact','2 rounds de Low Kicks','1 round de K1'],dev:DEVERES},
+ {n:'Marrom',c:'#7a4a21',ct:'#fff',ref:[
+  ['Aptidão física',['Corrida de 4 km','Flexões saltando e 10 flexões do tigre','Abdominais: 100, mais 60 com rotação e 40 inferiores','Agachamentos: 20 com as duas pernas e 40 unilaterais']],
+  ['Socos',['Combinações com esquiva (inclusive pêndulo), hook, cruzado, uppercut e soco giratório']],
+  ['Joelhadas',['De fora para dentro, parada e com salto']],
+  ['Chutes',['Rasteira giratória','Giratório lateral com salto','Giratório de calcanhar com salto','Chute 360°']],
+  ['Luta',['8 rounds de 2 minutos, com 1 de descanso']]]},
+ {n:'Preta',c:'#000',ct:'#fff',ref:[
+  ['Aptidão física',['Corrida de 5 km','10 flexões de cabeça para baixo e 10 batendo no peito','Abdominais: 100, mais 60 com rotação e 40 inferiores','Agachamentos: 40 com as duas pernas e 40 unilaterais']],
+  ['Rounds técnicos',['Corda, sombra, aparador e saco: 1 round de 2 minutos cada','Manopla: 1 round de 3 minutos']],
+  ['Luta',['10 rounds de 3 minutos, com 1 de descanso','2 rounds de cada: Semi, Light, Full Contact, Low Kicks e Thai Boxing']],
+  ['Para fazer o exame na CBKB (1º Dan)',['Estar filiado como faixa marrom','Ter histórico das faixas verde e azul na CBKB']]]}
 ];
 function showBelt(i){
   const f=FAIXAS[i];
   [...$('beltBar').children].forEach((b,j)=>b.classList.toggle('on',i===j));
+  if(f.ref){
+    $('belt').innerHTML='<div class="warn"><b>Só referência, não é a folha da Serginho Team.</b> Vem de uma <a href="https://pt.scribd.com/document/677809282/EXAME-DE-KICKBOXING" target="_blank" rel="noopener">apostila sem autor oficial</a>, que nas outras faixas pede coisas diferentes das nossas. Confirme com o Serginho.'+(f.n==='Preta'?' Os requisitos de filiação são do <a href="https://www.cbkb.com.br/Eventos/Detalhe/1168/sp---exame-nacional-de-faixa-preta-2026" target="_blank" rel="noopener">edital da CBKB de 2026</a>.':'')+'</div><div class="grid">'+f.ref.map(c=>card(c[0],li(c[1]))).join('')+'</div>';
+    return;
+  }
   let h='<div class="grid">';
   h+=card('Aptidão física',li([f.corrida+' minutos de corrida <b>ou</b> '+f.corda+(f.corda>1?' rounds':' round')+' de corda <span class="note">(um ou outro, nunca os dois; na maioria das vezes é corrida)</span>',f.flex+' flexões de braço',f.abd+' abdominais',f.abd+' abdominais alternadas']));
   h+=card('Qualidade técnica',(f.combo?'<p class="note">Combinações, 10 por perna</p>':'<p class="note">Chutes, 10 por perna</p>')+li(f.tec));
