@@ -131,7 +131,7 @@ const card=(t,h)=>'<div class="card"><h3>'+t+'</h3>'+h+'</div>';
 const GIRATORIOS=['Chute lateral giratório (coice, spinning back kick)','Giratório de calcanhar (gancho giratório)','Facão (giratório de calcanhar enterrando)','Meia-lua giratória (spinning crescent kick)','Circular giratório (360°)','Giratórios saltados (os mesmos acima, no ar)'];
 
 /* ---------- Faixas ---------- */
-const UNIFORME='Uniforme completo e limpo: camiseta da Serginho Team, com calça ou calção';
+const UNIFORME='Uniforme completo e limpo: camiseta da Serginho Team, com calça, calção ou shorts de luta';
 const DEVERES=[UNIFORME+' e faixa de graduação','Bandagem para as mãos','Luva de treino (bate-saco)','Protetores: boca, pés, caneleiras e coquilha'];
 const FAIXAS=[
  {n:'Amarela',car:'4 meses (vindo da branca)',c:'#f2cc0c',ct:'#111',corrida:10,corda:1,flex:30,abd:100,
@@ -195,7 +195,7 @@ function showBelt(i){
   h+=card('Sombra no espelho · '+f.somb.length+' rounds',li(f.somb));
   h+=card('Saco de pancada · '+(f.n==='Verde'?5:4)+' rounds',li(f.saco));
   h+=card('Tática-técnica (luta)',li(f.luta));
-  h+=card('Levar no dia',li(f.dev))+avisos(f);
+  h+=card('Levar no dia',li(f.dev.concat('Tênis para a corrida')))+avisos(f);
   $('belt').innerHTML=h+'</div>';
 }
 FAIXAS.forEach((f,i)=>{const b=document.createElement('button');b.className='belt';b.textContent=f.n;b.style.setProperty('--c',f.c);b.style.setProperty('--ct',f.ct);b.onclick=()=>showBelt(i);$('beltBar').appendChild(b)});
